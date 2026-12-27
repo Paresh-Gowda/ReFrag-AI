@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import {
   Upload,
@@ -29,10 +29,8 @@ import {
   getVisualRecoveryResult,
   scanFile,
   recoverImage,
-  clearLiveSession,
+  getOutputUrl,
 } from "../services/api";
-
-const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:8000";
 
 /* =========================================================
    MAIN SCAN PAGE
@@ -40,6 +38,8 @@ const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:8000";
 
 function ScanData() {
   const [file, setFile] = useState(null);
+  const selectedLocally = useRef(false);
+  const [dragging, setDragging] = useState(false);
   const [scanning, setScanning] = useState(false);
 
   const [result, setResult] = useState(null);
@@ -62,7 +62,7 @@ function ScanData() {
 
         const dashboard = await getDashboard();
 
-        if (!mounted || !dashboard?.active_scan) {
+        if (!mounted || selectedLocally.current || !dashboard?.active_scan) {
           return;
         }
 
@@ -76,7 +76,7 @@ function ScanData() {
         if (sessionMode === "visual") {
           const visual = await getVisualRecoveryResult();
 
-          if (!mounted || !visual?.active) {
+          if (!mounted || selectedLocally.current || !visual?.active) {
             return;
           }
 
@@ -169,10 +169,14 @@ function ScanData() {
   ------------------------------------------------------- */
 
   const handleFileChange = (event) => {
-    const selectedFile = event.target.files?.[0];
+    selectFile(event.target.files?.[0]);
+    event.target.value = "";
+  };
 
-    if (!selectedFile) return;
+  const selectFile = (selectedFile) => {
+    if (!selectedFile || scanning) return;
 
+    selectedLocally.current = true;
     const visual = isImageFile(selectedFile);
 
     setFile(selectedFile);
@@ -276,24 +280,42 @@ function ScanData() {
           UPLOAD
       =================================================== */}
 
-      <div className="upload-card">
+      <div
+        className={`upload-card ${dragging ? "drag-over" : ""}`}
+        onDragOver={(event) => {
+          event.preventDefault();
+          if (!scanning) setDragging(true);
+        }}
+        onDragLeave={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget))
+            setDragging(false);
+        }}
+        onDrop={(event) => {
+          event.preventDefault();
+          setDragging(false);
+          selectFile(event.dataTransfer.files?.[0]);
+        }}
+      >
         <div className="upload-icon">
           <Upload size={25} />
         </div>
 
-        <h2>{file ? file.name : "Select forensic data or damaged image"}</h2>
+        <h2>
+          {file ? "File selected" : "Select forensic data or damaged image"}
+        </h2>
 
         <p>
-          Upload a disk image, raw binary sample, forensic dataset, or damaged
-          image.
+          Choose a file or drag it here. Disk images, raw binary data, and
+          damaged images are supported.
         </p>
 
         <label className="upload-button">
           <Upload size={17} />
-          Choose File
+          {file ? "Choose another file" : "Choose File"}
           <input
             type="file"
-            hidden
+            disabled={scanning}
+            aria-label="Choose forensic data or damaged image"
             accept="
               .jpg,
               .jpeg,
@@ -332,6 +354,28 @@ function ScanData() {
 
             <CheckCircle2 size={17} />
           </div>
+        )}
+        {file && (
+          <div className="upload-actions">
+            <button
+              className="scan-button"
+              disabled={!file || scanning}
+              onClick={startScan}
+            >
+              <Play size={17} />
+
+              {scanning
+                ? "Analyzing..."
+                : mode === "visual"
+                  ? "Start Visual Recovery"
+                  : "Start Analysis"}
+            </button>
+          </div>
+        )}
+        {(result || visualResult) && (
+          <a className="scan-results-link" href="#latest-scan-result">
+            View latest result ↓
+          </a>
         )}
       </div>
 
@@ -380,20 +424,6 @@ function ScanData() {
 
             <h2>Analysis stages</h2>
           </div>
-
-          <button
-            className="scan-button"
-            disabled={!file || scanning}
-            onClick={startScan}
-          >
-            <Play size={17} />
-
-            {scanning
-              ? "Analyzing..."
-              : mode === "visual"
-                ? "Start Visual Recovery"
-                : "Start Analysis"}
-          </button>
         </div>
 
         {mode === "visual" ? (
@@ -496,7 +526,7 @@ function ScanData() {
       =================================================== */}
 
       {scanning && (
-        <div className="processing-card">
+        <div className="processing-card" role="status" aria-live="polite">
           <div className="processing-header">
             <div>
               <p className="eyebrow">LIVE PROCESSING</p>
@@ -587,14 +617,20 @@ function ScanData() {
       =================================================== */}
 
       {visualResult && (
-        <VisualRecoveryResult result={visualResult} onReset={resetScan} />
+        <div id="latest-scan-result">
+          <VisualRecoveryResult result={visualResult} onReset={resetScan} />
+        </div>
       )}
 
       {/* ===================================================
           FORENSIC RESULT
       =================================================== */}
 
-      {result && <ForensicScanResult result={result} onReset={resetScan} />}
+      {result && (
+        <div id="latest-scan-result">
+          <ForensicScanResult result={result} onReset={resetScan} />
+        </div>
+      )}
     </section>
   );
 }
@@ -640,7 +676,7 @@ function VisualRecoveryResult({ result, onReset }) {
 
   const evidence = data.evidence || {};
 
-  const outputs = data.outputs || {};
+  const outputs = { ...(data.outputs || {}), ...(result?.outputs || {}) };
 
   const similarity = Number(reference.similarity_percent || 0);
 
@@ -653,19 +689,19 @@ function VisualRecoveryResult({ result, onReset }) {
   ------------------------------------------------------- */
 
   const referenceImage = outputs.reference_image
-    ? `${API_BASE}${outputs.reference_image}`
-    : `${API_BASE}/api/image-recovery/output/reference.jpg`;
+    ? getOutputUrl(outputs.reference_image)
+    : getOutputUrl("/api/image-recovery/output/reference.jpg");
 
   const damageMask = outputs.damage_mask
-    ? `${API_BASE}${outputs.damage_mask}`
+    ? getOutputUrl(outputs.damage_mask)
     : null;
 
   const evidenceMap = outputs.evidence_map
-    ? `${API_BASE}${outputs.evidence_map}`
+    ? getOutputUrl(outputs.evidence_map)
     : null;
 
   const restoredImage = outputs.restored_image
-    ? `${API_BASE}${outputs.restored_image}`
+    ? getOutputUrl(outputs.restored_image)
     : null;
 
   return (

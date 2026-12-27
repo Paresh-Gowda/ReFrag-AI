@@ -1,0 +1,814 @@
+/* Shared design language for the six analytical screens. Page-specific rules are
+   scoped in their own stylesheets so similarly named metrics never collide. */
+:is(
+  .scan-page,
+  .fragments-page,
+  .analytics-page,
+  .evidence-page,
+  .settings-page,
+  .documentation-page
+) {
+  width: 100%;
+  min-width: 0;
+  max-width: 1600px;
+  min-height: calc(100vh - 125px);
+  margin: 0 auto;
+  padding: 28px var(--page-pad) 42px;
+  color: var(--text);
+}
+:is(
+    .scan-page,
+    .fragments-page,
+    .analytics-page,
+    .evidence-page,
+    .settings-page,
+    .documentation-page
+  )
+  :is(h1, h2, h3) {
+  letter-spacing: -0.035em;
+}
+:is(
+    .scan-page,
+    .fragments-page,
+    .analytics-page,
+    .evidence-page,
+    .settings-page,
+    .documentation-page
+  )
+  h1 {
+  font-size: clamp(29px, 3.5vw, 43px);
+  line-height: 1.1;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+:is(
+    .scan-page,
+    .fragments-page,
+    .analytics-page,
+    .evidence-page,
+    .settings-page,
+    .documentation-page
+  )
+  .eyebrow {
+  color: var(--accent);
+  font: 600 11px var(--mono);
+  letter-spacing: 0.065em;
+  margin-bottom: 8px;
+}
+:is(
+    .scan-page,
+    .fragments-page,
+    .analytics-page,
+    .evidence-page,
+    .settings-page,
+    .documentation-page
+  )
+  :is(
+    .scan-page-header,
+    .fragments-hero,
+    .analytics-hero,
+    .evidence-hero,
+    .settings-header,
+    .documentation-hero
+  ) {
+  margin-bottom: 24px;
+  gap: 16px;
+}
+:is(
+    .scan-page,
+    .fragments-page,
+    .analytics-page,
+    .evidence-page,
+    .settings-page,
+    .documentation-page
+  )
+  :is(
+    .scan-page-header > div > p:last-child,
+    .hero-description,
+    .analytics-description,
+    .evidence-description,
+    .settings-header p:not(.eyebrow),
+    .documentation-hero p:not(.eyebrow)
+  ) {
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+:is(
+    .scan-page,
+    .fragments-page,
+    .analytics-page,
+    .evidence-page,
+    .settings-page,
+    .documentation-page
+  )
+  :is(
+    .metric-card,
+    .analytics-metric,
+    .stat-box,
+    .comparison-card,
+    .priority-card,
+    .engine-card,
+    .evidence-main-card,
+    .integrity-card,
+    .evidence-signal,
+    .visual-panel,
+    .visual-match,
+    .interpretation-card,
+    .visual-output-card,
+    .visual-reference-card,
+    .fragment-table-card,
+    .relationship-card,
+    .visual-pipeline-step,
+    .pipeline-card,
+    .result-card,
+    .analysis-panel,
+    .scan-result,
+    .processing-card,
+    .settings-card,
+    .settings-module,
+    .config-card,
+    .docs-card,
+    .docs-overview,
+    .docs-evidence-model,
+    .docs-visual-flow > div
+  ) {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  min-width: 0;
+  box-shadow: none;
+}
+:is(
+    .scan-page,
+    .fragments-page,
+    .analytics-page,
+    .evidence-page,
+    .settings-page,
+    .documentation-page
+  )
+  :is(
+    .metric-icon,
+    .stat-icon,
+    .pipeline-icon,
+    .mode-icon,
+    .engine-icon,
+    .integrity-icon,
+    .signal-icon,
+    .toolbar-icon,
+    .settings-status-icon,
+    .upload-icon
+  ) {
+  background: #1c365c;
+  border-color: #34558b;
+  color: var(--accent);
+  box-shadow: none;
+  flex-shrink: 0;
+}
+:is(
+    .scan-page,
+    .fragments-page,
+    .analytics-page,
+    .evidence-page,
+    .settings-page,
+    .documentation-page
+  )
+  :is(
+    .metric-card,
+    .analytics-metric,
+    .result-card,
+    .docs-card,
+    .settings-module,
+    .visual-output-card,
+    .relationship-card,
+    .evidence-signal
+  ) {
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease;
+}
+@media (hover: hover) {
+  :is(
+      .scan-page,
+      .fragments-page,
+      .analytics-page,
+      .evidence-page,
+      .settings-page,
+      .documentation-page
+    )
+    :is(
+      .metric-card,
+      .analytics-metric,
+      .result-card,
+      .docs-card,
+      .settings-module,
+      .visual-output-card,
+      .relationship-card,
+      .evidence-signal
+    ):hover {
+    border-color: #41628f;
+    transform: translateY(-2px);
+  }
+}
+:is(
+    .scan-page,
+    .fragments-page,
+    .analytics-page,
+    .evidence-page,
+    .settings-page,
+    .documentation-page
+  )
+  :is(button, .upload-button) {
+  min-height: 44px;
+  font-size: 13px;
+}
+:is(
+    .scan-page,
+    .fragments-page,
+    .analytics-page,
+    .evidence-page,
+    .settings-page,
+    .documentation-page
+  )
+  :is(button:not(:disabled), .upload-button) {
+  cursor: pointer;
+}
+:is(
+    .scan-page,
+    .fragments-page,
+    .analytics-page,
+    .evidence-page,
+    .settings-page,
+    .documentation-page
+  )
+  :is(
+    .refresh-button,
+    .analytics-refresh,
+    .evidence-refresh,
+    .reset-scan-button,
+    .fragments-error button,
+    .evidence-error button,
+    .analytics-error button
+  ) {
+  background: #172844;
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 9px;
+  padding: 10px 15px;
+}
+:is(
+    .scan-page,
+    .fragments-page,
+    .analytics-page,
+    .evidence-page,
+    .settings-page,
+    .documentation-page
+  )
+  :is(
+    .refresh-button,
+    .analytics-refresh,
+    .evidence-refresh,
+    .reset-scan-button
+  ):hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+:is(
+    .scan-page,
+    .fragments-page,
+    .analytics-page,
+    .evidence-page,
+    .settings-page,
+    .documentation-page
+  )
+  :is(
+    .section-heading,
+    .section-title,
+    .section-header,
+    .docs-section-title,
+    .settings-section-heading
+  ) {
+  gap: 12px;
+}
+:is(
+    .scan-page,
+    .fragments-page,
+    .analytics-page,
+    .evidence-page,
+    .settings-page,
+    .documentation-page
+  )
+  :is(
+    .section-heading h2,
+    .section-title h2,
+    .section-header h2,
+    .docs-section-title h2,
+    .settings-section-heading h2
+  ) {
+  font-size: 21px;
+}
+:is(
+    .scan-page,
+    .fragments-page,
+    .analytics-page,
+    .evidence-page,
+    .settings-page,
+    .documentation-page
+  )
+  :is(
+    .active-file,
+    .analytics-file,
+    .evidence-file,
+    .fragment-count,
+    .fragment-toolbar,
+    .settings-version,
+    .docs-badge
+  ) {
+  background: #0e192e;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  min-width: 0;
+  max-width: 100%;
+}
+:is(.fragments-page, .analytics-page, .evidence-page)
+  :is(.active-file, .evidence-file, .analytics-file)
+  strong {
+  color: var(--text);
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+:is(.fragments-page, .analytics-page, .evidence-page)
+  :is(.active-file, .evidence-file, .analytics-file)
+  span {
+  flex-shrink: 0;
+}
+:is(.fragments-page, .analytics-page, .evidence-page, .scan-page)
+  :is(
+    .confidence-track,
+    .comparison-track,
+    .integrity-track,
+    .confidence-bar,
+    .relationship-bar,
+    .processing-bar
+  ) {
+  background: #293b5a;
+}
+:is(.fragments-page, .analytics-page, .scan-page)
+  :is(
+    .confidence-track span,
+    .confidence-bar div,
+    .comparison-track span,
+    .relationship-bar div,
+    .processing-bar div
+  ) {
+  background: var(--accent);
+}
+:is(.analytics-page, .evidence-page, .fragments-page)
+  :is(
+    .analytics-loading,
+    .evidence-loading,
+    .fragments-loading,
+    .no-evidence,
+    .no-fragments,
+    .empty-relationships
+  ) {
+  min-height: 210px;
+  color: var(--muted);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px;
+}
+:is(.analytics-page, .evidence-page, .fragments-page)
+  :is(.analytics-error, .evidence-error, .fragments-error) {
+  margin: 20px auto;
+  background: #302721;
+  border: 1px solid #65503c;
+  color: var(--yellow);
+  border-radius: 12px;
+}
+:is(.analytics-page, .evidence-page, .fragments-page)
+  :is(.analytics-error, .evidence-error, .fragments-error)
+  strong {
+  font-size: 16px;
+}
+:is(.analytics-page, .evidence-page, .fragments-page)
+  :is(.analytics-error, .evidence-error, .fragments-error)
+  p {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+:is(
+    .scan-page,
+    .fragments-page,
+    .analytics-page,
+    .evidence-page,
+    .settings-page,
+    .documentation-page
+  )
+  :is(
+    .scan-result,
+    .visual-reference-card,
+    .visual-output-section,
+    .analytics-section,
+    .evidence-breakdown,
+    .settings-section,
+    .docs-section
+  ) {
+  min-width: 0;
+  animation: screen-reveal 0.38s ease-out both;
+}
+@keyframes screen-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.scan-page .scan-page-header h1 span {
+  color: var(--accent);
+}
+.scan-page .upload-card {
+  background: linear-gradient(135deg, #182e51, #111e34 75%);
+  border: 1px dashed #4976b5;
+  border-radius: 15px;
+  padding: 34px 22px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  transition:
+    background 0.2s,
+    border 0.2s;
+}
+.scan-page .upload-card.drag-over {
+  background: #1e3b65;
+  border-color: var(--accent);
+}
+.scan-page .upload-card h2 {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  font-size: 21px;
+  margin: 0 0 8px;
+}
+.scan-page .upload-card > p {
+  color: var(--muted);
+  font-size: 14px;
+}
+.scan-page .upload-card .upload-icon {
+  width: 58px;
+  height: 58px;
+}
+.scan-page :is(.upload-button, .scan-button) {
+  background: var(--accent);
+  color: #08172f;
+  font-weight: 700;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  padding: 12px 17px;
+}
+.scan-page .upload-button:hover,
+.scan-page .scan-button:hover:not(:disabled) {
+  background: #a3c9ff;
+  color: #08172f;
+}
+.scan-page .upload-button:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.scan-page .upload-button input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.scan-page .selected-file {
+  width: min(500px, 100%);
+  text-align: left;
+  max-width: 100%;
+  min-width: 0;
+}
+.scan-page .selected-file > div {
+  min-width: 0;
+}
+.scan-page .scan-pipeline {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  align-items: stretch;
+}
+.scan-page .pipeline-arrow {
+  display: none;
+}
+.scan-page .pipeline-card {
+  padding: 16px;
+  min-height: 0;
+}
+.scan-page .pipeline-card p {
+  color: var(--muted);
+  font-size: 12px;
+}
+.scan-page .pipeline-card h3 {
+  font-size: 14px;
+}
+.scan-page .scan-pipeline .pipeline-card.pipeline-active {
+  border-color: var(--accent);
+}
+.scan-page .result-card strong,
+.scan-page .fragment-row strong,
+.scan-page .priority-details strong {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.fragments-page .fragments-table-wrapper {
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-color: #415f89 #172844;
+}
+.fragments-page .fragment-table-card {
+  overflow: hidden;
+}
+.fragments-page .fragment-search {
+  min-width: 0;
+  min-height: 44px;
+  border: 1px solid var(--border-strong);
+  background: #080f20;
+}
+.fragments-page .fragment-search input {
+  font-size: 14px;
+}
+.fragments-page .fragment-search input::placeholder {
+  color: var(--muted-2);
+}
+.fragments-page .fragment-inspector {
+  width: min(420px, calc(100vw - 24px));
+  max-height: 80dvh;
+  overflow: auto;
+  z-index: 106;
+  background: var(--panel-solid);
+  border: 1px solid var(--border-strong);
+}
+.fragments-page .inspector-grid strong {
+  overflow-wrap: anywhere;
+}
+.analytics-page :is(.visual-analytics, .analytics-section, .byte-analytics) {
+  margin-bottom: 30px;
+}
+.analytics-page .visual-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+.analytics-page .integrity-main {
+  padding: 18px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  border-radius: 13px;
+}
+.analytics-page .engine-state {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  color: var(--muted);
+  font-size: 11px;
+}
+.docs-pipeline,
+.docs-visual-flow {
+  gap: 8px;
+}
+.documentation-page .docs-card p,
+.documentation-page .evidence-state p,
+.documentation-page .docs-limitations p {
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+.documentation-page .docs-card h3 {
+  font-size: 16px;
+}
+.documentation-page .docs-overview-label {
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.settings-page .settings-status-info,
+.settings-page .settings-module > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.settings-page .settings-status-pill.offline {
+  color: var(--red);
+}
+.settings-page .settings-status-pill.offline span {
+  background: var(--red);
+}
+.settings-page
+  :is(
+    .settings-status-info span,
+    .settings-module span,
+    .config-card small,
+    .settings-danger-card p
+  ) {
+  font-size: 12px;
+  color: var(--muted);
+}
+@media (max-width: 1150px) {
+  .scan-page .scan-pipeline {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .analytics-page .visual-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 900px) {
+  .fragments-page .fragment-inspector {
+    bottom: calc(78px + env(safe-area-inset-bottom));
+    right: 12px;
+  }
+  .scan-page .visual-output-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .settings-page .settings-header,
+  .documentation-page .documentation-hero {
+    align-items: flex-start;
+  }
+}
+@media (max-width: 650px) {
+  :is(
+    .scan-page,
+    .fragments-page,
+    .analytics-page,
+    .evidence-page,
+    .settings-page,
+    .documentation-page
+  ) {
+    padding-top: 22px;
+  }
+  :is(
+      .scan-page,
+      .fragments-page,
+      .analytics-page,
+      .evidence-page,
+      .settings-page,
+      .documentation-page
+    )
+    h1 {
+    font-size: 31px;
+  }
+  :is(
+      .scan-page,
+      .fragments-page,
+      .analytics-page,
+      .evidence-page,
+      .settings-page,
+      .documentation-page
+    )
+    :is(
+      .section-title,
+      .section-heading,
+      .section-header,
+      .settings-section-heading
+    ) {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+  :is(
+      .fragments-page,
+      .analytics-page,
+      .evidence-page,
+      .settings-page,
+      .documentation-page
+    )
+    :is(
+      .metric-card,
+      .analytics-metric,
+      .evidence-signal,
+      .stat-box,
+      .settings-module,
+      .config-card
+    ) {
+    padding: 15px;
+  }
+  .scan-page .scan-pipeline {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .scan-page .pipeline-card {
+    display: grid;
+    grid-template-columns: 42px 1fr;
+    gap: 3px 12px;
+    align-items: center;
+    padding: 14px;
+    text-align: left;
+  }
+  .scan-page .pipeline-card .pipeline-number {
+    grid-column: 2;
+    grid-row: 1;
+    position: static;
+  }
+  .scan-page .pipeline-card .pipeline-icon {
+    grid-row: 1 / 4;
+    margin: 0;
+  }
+  .scan-page .pipeline-card h3,
+  .scan-page .pipeline-card p {
+    grid-column: 2;
+    margin: 0;
+  }
+  .scan-page .section-header .scan-button {
+    width: 100%;
+    justify-content: center;
+  }
+  .scan-page .fragment-row,
+  .scan-page .relationship-row {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .scan-page .visual-output-grid {
+    grid-template-columns: 1fr;
+  }
+  .fragments-page .fragment-search {
+    flex: 1 1 100%;
+  }
+  .fragments-page .relationship-nodes {
+    grid-template-columns: 1fr;
+    display: grid;
+    justify-items: center;
+    gap: 7px;
+  }
+  .fragments-page .relationship-line {
+    width: 100%;
+  }
+  .evidence-page .evidence-refresh,
+  .analytics-page .analytics-refresh {
+    width: 100%;
+    justify-content: center;
+  }
+  .analytics-page .integrity-bar-row {
+    grid-template-columns: minmax(80px, 1fr) minmax(0, 1fr) 35px;
+    gap: 8px;
+  }
+  .documentation-page .docs-pipeline {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  .documentation-page .docs-pipeline b {
+    transform: rotate(90deg);
+    justify-self: center;
+  }
+  .documentation-page .docs-pipeline span {
+    text-align: center;
+    width: 100%;
+  }
+  .settings-page .settings-status-row {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .settings-page .settings-status-pill {
+    margin-left: auto;
+  }
+  .settings-page .settings-status-info {
+    flex: 1 1 120px;
+  }
+}
+.scan-page .upload-actions {
+  margin-top: 15px;
+  width: min(500px, 100%);
+}
+.scan-page .upload-actions .scan-button {
+  width: 100%;
+  justify-content: center;
+}
+.scan-page .scan-results-link {
+  margin-top: 15px;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 650;
+}
+.scan-page #latest-scan-result {
+  scroll-margin-top: 80px;
+}
+.scan-page .upload-button:has(input:disabled) {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.fragments-page .inspector-header button {
+  width: 44px;
+  min-height: 44px;
+}
+.fragments-page .fragment-search input {
+  min-width: 0;
+}
+@media (max-width: 650px) {
+  .scan-page .upload-card {
+    padding: 25px 16px;
+    margin-bottom: 26px;
+  }
+  .dashboard-priorities .priority-label {
+    min-height: 32px;
+  }
+}

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   Database,
   ShieldCheck,
@@ -9,887 +10,401 @@ import {
   Network,
   Layers3,
   ArrowUpRight,
-  CheckCircle2,
-  Zap,
+  ScanSearch,
+  RefreshCw,
+  ArrowRight,
+  CircleHelp,
 } from "lucide-react";
-
 import { getDashboard, getAnalytics } from "../services/api";
-
 import "../styles/dashboard.css";
 
+const count = (value) => Number(value) || 0;
+const format = (value) => (value == null ? "—" : value.toLocaleString());
+const ratio = (value, total) =>
+  total > 0 ? Math.min(100, Math.max(0, (value / total) * 100)) : 0;
 
 function Dashboard() {
-  const [stats, setStats] = useState(null);
+  const [session, setSession] = useState(null);
   const [analytics, setAnalytics] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-
-
+  const [revision, setRevision] = useState(0);
   useEffect(() => {
-    async function loadDashboard() {
-      try {
-        setLoading(true);
-        setError("");
-
-        const [dashboardData, analyticsData] = await Promise.all([
-          getDashboard(),
-          getAnalytics(),
-        ]);
-
-        setStats(dashboardData?.statistics || {});
-        setAnalytics(analyticsData || {});
-      } catch (err) {
-        console.error("Dashboard error:", err);
-
-        setError(
-          err.message ||
-          "Unable to connect to ReFrag AI backend."
-        );
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    loadDashboard();
-  }, []);
-
-
-  /*
-   * IMPORTANT:
-   * No hooks are used below this point.
-   * This keeps the hook order identical on every render.
-   */
-
-  if (loading) {
-    return (
-      <div className="dashboard-page">
-        <div className="dashboard-loading">
-          <Activity size={20} />
-          Loading ReFrag AI intelligence...
-        </div>
-      </div>
-    );
-  }
-
-
-  if (error) {
-    return (
-      <div className="dashboard-page">
-        <div className="dashboard-error">
-          <AlertTriangle size={22} />
-
-          <div>
-            <strong>
-              Backend connection failed
-            </strong>
-
-            <span>
-              {error}
-            </span>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-
-  /*
-   * SAFETY FALLBACKS
-   */
-
-  const safeStats = stats || {};
-  const safeAnalytics = analytics || {};
-
-  const integrity =
-    safeAnalytics.integrity || {};
-
-  const priority =
-    safeAnalytics.priority || {};
-
-
-  /*
-   * CORE STATISTICS
-   */
-
-  const totalFragments =
-    Number(
-      safeStats.total_fragments || 0
-    );
-
-  const candidates =
-    Number(
-      safeStats.reconstruction_candidates || 0
-    );
-
-  const valid =
-    Number(
-      safeStats.valid_evidence ??
-      integrity.valid ??
-      0
-    );
-
-  const partial =
-    Number(
-      safeStats.partial_evidence ??
-      integrity.partial ??
-      0
-    );
-
-  const corrupted =
-    Number(
-      safeStats.corrupted_evidence ??
-      integrity.corrupted ??
-      0
-    );
-
-
-  /*
-   * PRIORITY
-   */
-
-  const high =
-    Number(
-      safeStats.high_priority ??
-      priority.HIGH ??
-      0
-    );
-
-  const medium =
-    Number(
-      safeStats.medium_priority ??
-      priority.MEDIUM ??
-      0
-    );
-
-  const low =
-    Number(
-      safeStats.low_priority ??
-      priority.LOW ??
-      0
-    );
-
-
-  /*
-   * CALCULATED METRICS
-   */
-
-  const totalIntegrity =
-    valid +
-    partial +
-    corrupted;
-
-  const validPercent =
-    totalIntegrity > 0
-      ? Math.round(
-          (valid / totalIntegrity) * 100
-        )
-      : 0;
-
-  const recoveryPercent =
-    candidates > 0
-      ? Math.round(
-          (valid / candidates) * 100
-        )
-      : 0;
-
-
-  /*
-   * STAT CARDS
-   */
-
+    let mounted = true;
+    Promise.all([getDashboard(), getAnalytics()])
+      .then(([dashboard, metrics]) => {
+        if (mounted) {
+          setSession(dashboard);
+          setAnalytics(metrics);
+        }
+      })
+      .catch((err) => {
+        if (mounted) {
+          setError(err.message || "Could not reach the recovery API.");
+          setSession(null);
+          setAnalytics(null);
+        }
+      })
+      .finally(() => {
+        if (mounted) setLoading(false);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, [revision]);
+  const stats = session?.statistics || {};
+  const integrity = analytics?.integrity || {};
+  const priority = analytics?.priority || {};
+  const available = !!session;
+  const total = count(stats.total_fragments);
+  const candidates = count(stats.reconstruction_candidates);
+  const valid = count(stats.valid_evidence ?? integrity.valid);
+  const partial = count(stats.partial_evidence ?? integrity.partial);
+  const corrupt = count(stats.corrupted_evidence ?? integrity.corrupted);
+  const sum = valid + partial + corrupt;
+  const rate = ratio(valid, candidates);
   const cards = [
     {
-      title: "Fragments Scanned",
-      value: totalFragments,
-      description:
-        "Detected storage fragments",
+      label: "Fragments scanned",
+      value: total,
+      sub: "Detected storage fragments",
       icon: Database,
+      to: "/fragments",
+      tone: "primary",
     },
-
     {
-      title: "Reconstruction Candidates",
+      label: "Recovery candidates",
       value: candidates,
-      description:
-        "Potentially recoverable files",
+      sub: "Potentially recoverable files",
       icon: FileSearch,
+      to: "/evidence",
+      tone: "blue",
     },
-
     {
-      title: "Valid Evidence",
+      label: "Valid evidence",
       value: valid,
-      description:
-        "Passed integrity validation",
+      sub: "Passed integrity validation",
       icon: ShieldCheck,
+      to: "/evidence",
+      tone: "green",
     },
-
     {
-      title: "Corrupted Evidence",
-      value: corrupted,
-      description:
-        "Requires further analysis",
+      label: "Corrupted evidence",
+      value: corrupt,
+      sub: "Requires further analysis",
       icon: AlertTriangle,
+      to: "/analytics",
+      tone: "amber",
     },
   ];
-
-
-  /*
-   * INTEGRITY DATA
-   */
-
-  const integrityBars = [
+  const groups = [
+    { label: "Valid", value: valid, tone: "green" },
+    { label: "Partial", value: partial, tone: "amber" },
+    { label: "Corrupted", value: corrupt, tone: "red" },
+  ];
+  const priorities = [
     {
-      label: "VALID",
-      value: valid,
-      className: "valid",
+      label: "High",
+      value: count(stats.high_priority ?? priority.HIGH),
+      tone: "red",
     },
-
     {
-      label: "PARTIAL",
-      value: partial,
-      className: "partial",
+      label: "Medium",
+      value: count(stats.medium_priority ?? priority.MEDIUM),
+      tone: "amber",
     },
-
     {
-      label: "CORRUPTED",
-      value: corrupted,
-      className: "corrupted",
+      label: "Low",
+      value: count(stats.low_priority ?? priority.LOW),
+      tone: "blue",
     },
   ];
-
-
-  /*
-   * PRIORITY DATA
-   */
-
-  const priorityBars = [
+  const pipeline = [
     {
-      label: "HIGH",
-      value: high,
-      className: "high",
+      title: "Storage scan",
+      icon: Database,
+      detail: available ? `${format(total)} fragments` : "Raw data acquisition",
     },
-
+    { title: "Fragment detection", icon: Layers3, detail: "File signatures" },
+    { title: "AI relationships", icon: Network, detail: "ML analysis" },
     {
-      label: "MEDIUM",
-      value: medium,
-      className: "medium",
+      title: "Reconstruction",
+      icon: Brain,
+      detail: available
+        ? `${format(candidates)} candidates`
+        : "Candidate recovery",
     },
-
     {
-      label: "LOW",
-      value: low,
-      className: "low",
+      title: "Integrity",
+      icon: ShieldCheck,
+      detail: available ? `${format(valid)} valid` : "Evidence validation",
     },
   ];
-
-
   return (
     <div className="dashboard-page">
-
-      {/* =================================================
-          HEADER
-      ================================================= */}
-
-      <div className="dashboard-header">
-
+      <header className="dashboard-title">
         <div>
-
-          <p className="eyebrow">
-            REFRAG AI / COMMAND CENTER
-          </p>
-
-          <h1>
-            Evidence Recovery Intelligence
-          </h1>
-
+          <h1>Recovery overview</h1>
+          <p>Monitor your digital evidence and recovery sessions.</p>
+        </div>
+        <button
+          className="secondary-button"
+          onClick={() => {
+            setLoading(true);
+            setError("");
+            setRevision((v) => v + 1);
+          }}
+          disabled={loading}
+        >
+          <RefreshCw size={16} className={loading ? "dashboard-spin" : ""} />{" "}
+          Refresh
+        </button>
+      </header>
+      <section className="dashboard-hero">
+        <div className="dashboard-hero-copy">
+          <div className="hero-session">
+            <span className="hero-session-dot" />
+            {session?.active_scan
+              ? "Active recovery session"
+              : loading
+                ? "Connecting to recovery engine"
+                : error
+                  ? "Recovery API unavailable"
+                  : "No active recovery session"}
+          </div>
+          <h2>
+            Make sense of
+            <br />
+            the fragments.
+          </h2>
           <p>
-            AI-assisted reconstruction and digital
-            evidence analysis across fragmented data.
+            Analyze damaged data, reconstruct recoverable files and assess
+            evidence integrity in one workspace.
           </p>
-
-        </div>
-
-
-        <div className="system-status">
-
-          <span className="status-dot" />
-
-          <Activity size={15} />
-
-          SYSTEM ONLINE
-
-        </div>
-
-      </div>
-
-
-      {/* =================================================
-          MAIN STATISTICS
-      ================================================= */}
-
-      <div className="dashboard-stats">
-
-        {cards.map((card) => {
-
-          const Icon = card.icon;
-
-          return (
-            <div
-              className="stat-card"
-              key={card.title}
-            >
-
-              <div className="stat-card-top">
-
-                <div className="stat-icon">
-                  <Icon size={20} />
-                </div>
-
-                <ArrowUpRight
-                  size={16}
-                  className="stat-arrow"
-                />
-
-              </div>
-
-
-              <div className="stat-value">
-                {card.value.toLocaleString()}
-              </div>
-
-
-              <div className="stat-title">
-                {card.title}
-              </div>
-
-
-              <div className="stat-description">
-                {card.description}
-              </div>
-
+          <Link className="primary-button" to="/scan">
+            <ScanSearch size={19} /> Start a scan <ArrowRight size={18} />
+          </Link>
+          {session?.file && (
+            <div className="current-session">
+              Current file: <strong>{session.file}</strong>
             </div>
-          );
-
-        })}
-
-      </div>
-
-
-      {/* =================================================
-          RECOVERY INTELLIGENCE
-      ================================================= */}
-
-      <div className="dashboard-section">
-
-        <div className="section-heading">
-
+          )}
+        </div>
+        <div className="hero-visual" aria-hidden="true">
+          <div className="hero-grid" />
+          <div className="orbit orbit-outer" />
+          <div className="orbit orbit-middle" />
+          <div className="orbit orbit-inner" />
+          <div className="fragment-chip chip-a">
+            <Database size={23} />
+          </div>
+          <div className="fragment-chip chip-b">
+            <Layers3 size={25} />
+          </div>
+          <div className="fragment-chip chip-c">
+            <FileSearch size={22} />
+          </div>
+          <div className="fragment-chip chip-d">
+            <Activity size={21} />
+          </div>
+          <div className="hero-core">
+            <ShieldCheck size={43} strokeWidth={1.5} />
+          </div>
+          <div className="hero-scan-line" />
+        </div>
+      </section>
+      {error && (
+        <div className="dashboard-notice" role="status">
+          <AlertTriangle size={20} />
           <div>
-
-            <p className="eyebrow">
-              RECOVERY INTELLIGENCE
-            </p>
-
-            <h2>
-              Reconstruction Overview
-            </h2>
-
+            <strong>Unable to retrieve live recovery metrics</strong>
+            <span>{error} Connect the configured backend and refresh.</span>
           </div>
-
-
-          <div className="section-live">
-
-            <Zap size={14} />
-
-            LIVE PIPELINE
-
-          </div>
-
+          <Link to="/settings" className="inline-action">
+            Settings <ArrowUpRight size={14} />
+          </Link>
         </div>
-
-
-        <div className="recovery-overview">
-
-
-          {/* RECOVERY HEALTH */}
-
-          <div className="recovery-score-card">
-
-            <div className="overview-icon">
-              <ShieldCheck size={21} />
+      )}
+      <section
+        className="dashboard-stats"
+        aria-label="Current recovery metrics"
+      >
+        {cards.map(({ label, value, sub, icon: Icon, to, tone }, index) => (
+          <Link
+            className={`dashboard-stat ${tone}`}
+            style={{ "--delay": `${index * 55}ms` }}
+            key={label}
+            to={to}
+          >
+            <div className="dashboard-stat-top">
+              <span className="dashboard-icon">
+                <Icon size={19} />
+              </span>
+              <ArrowUpRight size={17} />
             </div>
-
-
-            <span>
-              RECOVERY HEALTH
-            </span>
-
-
-            <strong>
-              {recoveryPercent}%
-            </strong>
-
-
+            <div className="dashboard-stat-value">
+              {loading ? (
+                <span className="metric-skeleton" />
+              ) : (
+                format(available ? value : null)
+              )}
+            </div>
+            <strong>{label}</strong>
+            <small>{sub}</small>
+          </Link>
+        ))}
+      </section>
+      <div className="dashboard-section-title">
+        <h2>Reconstruction health</h2>
+        <Link className="inline-action" to="/analytics">
+          View analytics <ArrowRight size={16} />
+        </Link>
+      </div>
+      <section className="dashboard-reconstruction">
+        <div className="dashboard-panel health-panel">
+          <h3>Recovery rate</h3>
+          <div
+            className="recovery-ring"
+            style={{ "--rate": `${available ? rate : 0}%` }}
+          >
+            <div>
+              <strong>
+                {available && !loading ? `${Math.round(rate)}%` : "—"}
+              </strong>
+              <small>valid / candidates</small>
+            </div>
+          </div>
+          <p>
+            {available
+              ? `${valid.toLocaleString()} valid evidence items of ${candidates.toLocaleString()} candidates`
+              : "Recovery metrics appear after connecting to the engine."}
+          </p>
+        </div>
+        <div className="dashboard-panel distribution-panel">
+          <div>
+            <h3>Evidence integrity</h3>
             <p>
-              Valid evidence relative to
-              reconstruction candidates.
+              {available
+                ? `${sum.toLocaleString()} evidence items analyzed`
+                : "Awaiting live recovery metrics"}
             </p>
-
-
-            <div className="large-progress">
-
-              <div
-                style={{
-                  width: `${Math.min(
-                    recoveryPercent,
-                    100
-                  )}%`,
-                }}
+          </div>
+          <div className="distribution-track" aria-hidden="true">
+            {groups.map((g) => (
+              <span
+                key={g.label}
+                className={g.tone}
+                style={{ width: `${ratio(g.value, sum)}%` }}
               />
-
-            </div>
-
+            ))}
           </div>
-
-
-          {/* INTEGRITY */}
-
-          <div className="integrity-card">
-
-            <div className="overview-card-header">
-
-              <div>
-
-                <span>
-                  INTEGRITY DISTRIBUTION
-                </span>
-
+          <div className="distribution-list">
+            {groups.map((g) => (
+              <div key={g.label}>
+                <span className={`legend-dot ${g.tone}`} />
+                <span>{g.label}</span>
+                <strong>{format(available ? g.value : null)}</strong>
                 <small>
-                  {totalIntegrity.toLocaleString()}
-                  {" "}candidates analyzed
+                  {available ? `${Math.round(ratio(g.value, sum))}%` : "—"}
                 </small>
-
               </div>
-
-              <Layers3 size={20} />
-
+            ))}
+          </div>
+        </div>
+      </section>
+      <div className="dashboard-section-title">
+        <h2>Recovery pipeline</h2>
+        <Link className="inline-action" to="/documentation">
+          <CircleHelp size={16} /> How it works
+        </Link>
+      </div>
+      <section className="dashboard-pipeline-new">
+        {pipeline.map(({ title, icon: Icon, detail }, i) => (
+          <div key={title}>
+            <div className="stage-icon">
+              <Icon size={20} />
+              <span>{String(i + 1).padStart(2, "0")}</span>
             </div>
-
-
-            <div className="integrity-bars">
-
-              {integrityBars.map((item) => {
-
-                const percentage =
-                  totalIntegrity > 0
-                    ? (
-                        item.value /
-                        totalIntegrity
-                      ) * 100
-                    : 0;
-
-
-                return (
-                  <div
-                    className="integrity-row"
-                    key={item.label}
-                  >
-
-                    <div className="integrity-label">
-
-                      <span>
-                        {item.label}
-                      </span>
-
-                      <strong>
-                        {item.value}
-                      </strong>
-
-                    </div>
-
-
-                    <div className="integrity-track">
-
-                      <div
-                        className={`integrity-fill ${item.className}`}
-                        style={{
-                          width: `${percentage}%`,
-                        }}
-                      />
-
-                    </div>
-
-
-                    <small>
-                      {Math.round(
-                        percentage
-                      )}%
-                    </small>
-
-                  </div>
-                );
-
-              })}
-
+            <strong>{title}</strong>
+            <small>{detail}</small>
+          </div>
+        ))}
+      </section>
+      <div className="dashboard-section-title">
+        <h2>Evidence prioritization</h2>
+        <Link className="inline-action" to="/evidence">
+          Open evidence <ArrowRight size={16} />
+        </Link>
+      </div>
+      <section className="dashboard-priorities">
+        {priorities.map((g) => (
+          <div key={g.label} className="dashboard-panel">
+            <div className="priority-label">
+              <span className={`legend-dot ${g.tone}`} />
+              {g.label} priority
             </div>
-
+            <strong>{format(available ? g.value : null)}</strong>
+            <div className="dashboard-priority-track">
+              <span
+                className={g.tone}
+                style={{ width: `${ratio(g.value, candidates)}%` }}
+              />
+            </div>
+            <small>
+              {available
+                ? `${Math.round(ratio(g.value, candidates))}% of candidates`
+                : "No live data"}
+            </small>
           </div>
-
-        </div>
-
+        ))}
+      </section>
+      <div className="dashboard-section-title">
+        <h2>Recovery engine</h2>
+        <Link className="inline-action" to="/settings">
+          System settings <ArrowRight size={16} />
+        </Link>
       </div>
-
-
-      {/* =================================================
-          AI RECOVERY PIPELINE
-      ================================================= */}
-
-      <div className="dashboard-section">
-
-        <div className="section-heading">
-
-          <div>
-
-            <p className="eyebrow">
-              AI RECOVERY PIPELINE
-            </p>
-
-            <h2>
-              From fragments to evidence
-            </h2>
-
+      <section className="dashboard-engine-list">
+        {[
+          {
+            icon: Database,
+            title: "Fragment scanner",
+            detail: available
+              ? `${format(total)} fragments available`
+              : "Storage analysis",
+          },
+          {
+            icon: Network,
+            title: "Relationship engine",
+            detail: "Fragment relationship analysis",
+          },
+          {
+            icon: Brain,
+            title: "AI prioritization",
+            detail: available
+              ? `${format(priorities[0].value)} high-priority candidates`
+              : "Candidate ranking",
+          },
+          {
+            icon: ShieldCheck,
+            title: "Integrity analyzer",
+            detail: available
+              ? `${Math.round(ratio(valid, sum))}% valid integrity rate`
+              : "Evidence validation",
+          },
+        ].map(({ icon: Icon, title, detail }) => (
+          <div key={title}>
+            <span className="dashboard-icon">
+              <Icon size={19} />
+            </span>
+            <div>
+              <strong>{title}</strong>
+              <small>{detail}</small>
+            </div>
           </div>
-
-        </div>
-
-
-        <div className="dashboard-pipeline">
-
-          <PipelineStep
-            icon={Database}
-            number="01"
-            title="Storage Scan"
-            value={`${totalFragments.toLocaleString()} fragments`}
-          />
-
-
-          <PipelineConnector />
-
-
-          <PipelineStep
-            icon={Layers3}
-            number="02"
-            title="Fragment Detection"
-            value={`${totalFragments.toLocaleString()} detected`}
-          />
-
-
-          <PipelineConnector />
-
-
-          <PipelineStep
-            icon={Network}
-            number="03"
-            title="AI Relationships"
-            value="ML analysis"
-          />
-
-
-          <PipelineConnector />
-
-
-          <PipelineStep
-            icon={Brain}
-            number="04"
-            title="Reconstruction"
-            value={`${candidates.toLocaleString()} candidates`}
-          />
-
-
-          <PipelineConnector />
-
-
-          <PipelineStep
-            icon={ShieldCheck}
-            number="05"
-            title="Integrity"
-            value={`${valid.toLocaleString()} valid`}
-          />
-
-        </div>
-
-      </div>
-
-
-      {/* =================================================
-          EVIDENCE PRIORITY
-      ================================================= */}
-
-      <div className="dashboard-section">
-
-        <div className="section-heading">
-
-          <div>
-
-            <p className="eyebrow">
-              AI PRIORITIZATION
-            </p>
-
-            <h2>
-              Evidence Priority
-            </h2>
-
-          </div>
-
-
-          <div className="section-live">
-
-            <Brain size={14} />
-
-            AI CLASSIFICATION
-
-          </div>
-
-        </div>
-
-
-        <div className="priority-grid">
-
-          {priorityBars.map((item) => {
-
-            const percentage =
-              candidates > 0
-                ? (
-                    item.value /
-                    candidates
-                  ) * 100
-                : 0;
-
-
-            return (
-              <div
-                className={`priority-card ${item.className}`}
-                key={item.label}
-              >
-
-                <div className="priority-card-top">
-
-                  <span>
-                    {item.label}
-                  </span>
-
-                  <Activity size={17} />
-
-                </div>
-
-
-                <strong>
-                  {item.value.toLocaleString()}
-                </strong>
-
-
-                <small>
-                  Evidence candidates
-                </small>
-
-
-                <div className="priority-track">
-
-                  <div
-                    className="priority-fill"
-                    style={{
-                      width: `${Math.min(
-                        percentage,
-                        100
-                      )}%`,
-                    }}
-                  />
-
-                </div>
-
-
-                <div className="priority-percent">
-
-                  {Math.round(
-                    percentage
-                  )}%
-
-                </div>
-
-              </div>
-            );
-
-          })}
-
-        </div>
-
-      </div>
-
-
-      {/* =================================================
-          SYSTEM SIGNALS
-      ================================================= */}
-
-      <div className="dashboard-section">
-
-        <div className="section-heading">
-
-          <div>
-
-            <p className="eyebrow">
-              SYSTEM SIGNALS
-            </p>
-
-            <h2>
-              Recovery Engine Status
-            </h2>
-
-          </div>
-
-        </div>
-
-
-        <div className="signal-grid">
-
-          <Signal
-            icon={Database}
-            title="Fragment Scanner"
-            status="ACTIVE"
-            detail={`${totalFragments.toLocaleString()} fragments available`}
-          />
-
-
-          <Signal
-            icon={Network}
-            title="Relationship Engine"
-            status="ACTIVE"
-            detail="Fragment relationships ready"
-          />
-
-
-          <Signal
-            icon={Brain}
-            title="AI Prioritization"
-            status="ACTIVE"
-            detail={`${high} high-priority candidates`}
-          />
-
-
-          <Signal
-            icon={ShieldCheck}
-            title="Integrity Analyzer"
-            status="ACTIVE"
-            detail={`${validPercent}% valid integrity rate`}
-          />
-
-        </div>
-
-      </div>
-
+        ))}
+      </section>
     </div>
   );
 }
-
-
-/* =========================================================
-   PIPELINE STEP
-========================================================= */
-
-function PipelineStep({
-  icon: Icon,
-  number,
-  title,
-  value,
-}) {
-  return (
-    <div className="dashboard-pipeline-step">
-
-      <span className="pipeline-step-number">
-        {number}
-      </span>
-
-
-      <div className="pipeline-step-icon">
-        <Icon size={19} />
-      </div>
-
-
-      <strong>
-        {title}
-      </strong>
-
-
-      <small>
-        {value}
-      </small>
-
-    </div>
-  );
-}
-
-
-/* =========================================================
-   PIPELINE CONNECTOR
-========================================================= */
-
-function PipelineConnector() {
-  return (
-    <div className="dashboard-pipeline-connector">
-
-      <span />
-      <span />
-      <span />
-
-    </div>
-  );
-}
-
-
-/* =========================================================
-   SYSTEM SIGNAL
-========================================================= */
-
-function Signal({
-  icon: Icon,
-  title,
-  status,
-  detail,
-}) {
-  return (
-    <div className="signal-card">
-
-      <div className="signal-icon">
-        <Icon size={18} />
-      </div>
-
-
-      <div className="signal-content">
-
-        <div className="signal-title">
-
-          <strong>
-            {title}
-          </strong>
-
-
-          <span>
-
-            <CheckCircle2 size={13} />
-
-            {status}
-
-          </span>
-
-        </div>
-
-
-        <small>
-          {detail}
-        </small>
-
-      </div>
-
-    </div>
-  );
-}
-
-
 export default Dashboard;
