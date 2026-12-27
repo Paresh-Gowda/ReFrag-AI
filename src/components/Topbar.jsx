@@ -1,78 +1,64 @@
-import { useLocation } from "react-router-dom";
-import { Search, Bell, ShieldCheck, HelpCircle } from "lucide-react";
+import { Link, useLocation } from "react-router-dom";
+import { Menu, CircleHelp, ChevronRight, ScanSearch } from "lucide-react";
 
-const routeMeta = {
-  "/": {
-    badge: "FORENSIC WORKSPACE",
-    title: "Operational Dashboard",
-  },
-  "/scan": {
-    badge: "STORAGE ACQUISITION",
-    title: "Scan & Detection Engine",
-  },
-  "/fragments": {
-    badge: "INTELLIGENCE GRAPH",
-    title: "Fragment Relationship Analysis",
-  },
-  "/evidence": {
-    badge: "ARTIFACT INSPECTOR",
-    title: "Digital Evidence Vault",
-  },
-  "/analytics": {
-    badge: "TELEMETRY & METRICS",
-    title: "Recovery Analytics",
-  },
+const titles = {
+  "/": "Overview",
+  "/scan": "Scan data",
+  "/fragments": "Fragments",
+  "/evidence": "Evidence",
+  "/analytics": "Analytics",
+  "/settings": "Settings",
+  "/documentation": "Documentation",
 };
 
-function Topbar() {
+export default function Topbar({ onMenu, open, menuRef, connection }) {
   const location = useLocation();
-  const meta = routeMeta[location.pathname] || {
-    badge: "SECURE ENVIRONMENT",
-    title: "ReFrag Forensic System",
-  };
-
   return (
-  <header className="topbar">
-    <div className="topbar-title">
-      <p>{meta.badge} // REFRACTION CORE</p>
-      <h2>{meta.title}</h2>
-    </div>
-
-    <div className="topbar-actions">
-      <div className="search-box">
-        <Search size={14} />
-        <input
-          type="text"
-          placeholder="Search artifacts, hashes, fragments..."
-        />
+    <header className="topbar">
+      <div className="topbar-left">
+        <button
+          ref={menuRef}
+          type="button"
+          className="icon-button mobile-menu"
+          aria-label="Open navigation"
+          aria-controls="workspace-navigation"
+          aria-expanded={open}
+          onClick={onMenu}
+        >
+          <Menu size={22} />
+        </button>
+        <div className="breadcrumbs">
+          <span>Workspace</span>
+          <ChevronRight size={15} />
+          <strong>{titles[location.pathname] || "ReFrag AI"}</strong>
+        </div>
       </div>
-
-      <button
-        className="icon-button"
-        title="System Notifications"
-        type="button"
-      >
-        <Bell size={16} />
-      </button>
-
-      <button
-        className="icon-button"
-        title="Documentation & Help"
-        type="button"
-      >
-        <HelpCircle size={16} />
-      </button>
-
-      <div
-        className="security-badge"
-        title="Memory Isolation & Integrity Active"
-      >
-        <ShieldCheck size={14} />
-        <span>FORENSIC SESSION SECURE</span>
+      <div className="topbar-actions">
+        <div className="connection-pill" role="status">
+          <span className={`connection-dot ${connection}`} />
+          <span>
+            {connection === "online"
+              ? "API connected"
+              : connection === "checking"
+                ? "Connecting"
+                : "API offline"}
+          </span>
+        </div>
+        <Link
+          className="icon-button topbar-help"
+          to="/documentation"
+          aria-label="Documentation"
+        >
+          <CircleHelp size={20} />
+        </Link>
+        <Link
+          className="mobile-scan icon-button"
+          to="/scan"
+          aria-label="New scan"
+        >
+          <ScanSearch size={21} />
+        </Link>
       </div>
-    </div>
-  </header>
-);
+    </header>
+  );
 }
-
-export default Topbar;

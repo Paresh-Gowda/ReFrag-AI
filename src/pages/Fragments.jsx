@@ -23,7 +23,11 @@ import {
   RotateCcw,
 } from "lucide-react";
 
-import { getFragments } from "../services/api";
+import {
+  getFragments,
+  getOutputUrl,
+  getVisualRecoveryResult,
+} from "../services/api";
 import "../styles/fragments.css";
 
 function formatConfidence(value) {
@@ -58,27 +62,7 @@ function formatPercent(value) {
   return `${number.toFixed(2)}%`;
 }
 
-function getOutputUrl(path) {
-  if (!path) return "";
-
-  if (path.startsWith("http://") || path.startsWith("https://")) {
-    return path;
-  }
-
-  if (path.startsWith("/api/")) {
-    return `http://localhost:8000${path}`;
-  }
-
-  return path;
-}
-
-function VisualMetric({
-  icon,
-  label,
-  value,
-  description,
-  className = "",
-}) {
+function VisualMetric({ icon, label, value, description, className = "" }) {
   return (
     <div className={`metric-card visual-metric ${className}`}>
       <div className="metric-icon">{icon}</div>
@@ -115,40 +99,26 @@ function VisualPipelineStep({
   );
 }
 
-function VisualRecoveryView({
-  data,
-  activeFile,
-  loadFragments,
-  refreshing,
-}) {
+function VisualRecoveryView({ data, activeFile, loadFragments, refreshing }) {
   const reference =
-    data?.reference ||
-    data?.reference_image ||
-    data?.matched_reference ||
-    null;
+    data?.reference || data?.reference_image || data?.matched_reference || null;
 
   const similarity = Number(
     data?.similarity ??
       data?.similarity_percent ??
       data?.reference_similarity ??
-      0
+      0,
   );
 
   const recovered = Number(
-    data?.recovered_percentage ??
-      data?.recovered_percent ??
-      0
+    data?.recovered_percentage ?? data?.recovered_percent ?? 0,
   );
 
   const damaged = Number(
-    data?.damaged_percentage ??
-      data?.damaged_percent ??
-      0
+    data?.damaged_percentage ?? data?.damaged_percent ?? 0,
   );
 
-  const damageRegions = Number(
-    data?.damage_regions ?? 0
-  );
+  const damageRegions = Number(data?.damage_regions ?? 0);
 
   const outputs = data?.outputs || {};
 
@@ -158,27 +128,16 @@ function VisualRecoveryView({
     data?.reference_output ||
     "";
 
-  const damageMask =
-    outputs.damage_mask ||
-    data?.damage_mask ||
-    "";
+  const damageMask = outputs.damage_mask || data?.damage_mask || "";
 
-  const evidenceMap =
-    outputs.evidence_map ||
-    data?.evidence_map ||
-    "";
+  const evidenceMap = outputs.evidence_map || data?.evidence_map || "";
 
-  const restoredImage =
-    outputs.restored_image ||
-    data?.restored_image ||
-    "";
+  const restoredImage = outputs.restored_image || data?.restored_image || "";
 
   const displayReference =
     typeof reference === "string"
       ? reference.split(/[\\/]/).pop()
-      : reference?.filename ||
-        reference?.file ||
-        "Reference unavailable";
+      : reference?.filename || reference?.file || "Reference unavailable";
 
   const modeLabel = "VISUAL EVIDENCE MODE";
 
@@ -195,16 +154,13 @@ function VisualRecoveryView({
             {modeLabel}
           </div>
 
-          <p className="eyebrow">
-            VISUAL RECOVERY INTELLIGENCE
-          </p>
+          <p className="eyebrow">VISUAL RECOVERY INTELLIGENCE</p>
 
           <h1>Image Evidence Analysis</h1>
 
           <p className="hero-description">
-            Analyze a damaged image through visual similarity,
-            reference matching, damage localization and
-            reference-assisted reconstruction.
+            Analyze a damaged image through visual similarity, reference
+            matching, damage localization and reference-assisted reconstruction.
           </p>
 
           <div className="active-file">
@@ -232,10 +188,7 @@ function VisualRecoveryView({
             onClick={() => loadFragments(true)}
             disabled={refreshing}
           >
-            <RefreshCw
-              size={16}
-              className={refreshing ? "spin" : ""}
-            />
+            <RefreshCw size={16} className={refreshing ? "spin" : ""} />
 
             {refreshing ? "Refreshing" : "Refresh"}
           </button>
@@ -283,16 +236,13 @@ function VisualRecoveryView({
       <section className="visual-reference-section">
         <div className="section-heading">
           <div>
-            <p className="eyebrow">
-              REFERENCE DATABASE SEARCH
-            </p>
+            <p className="eyebrow">REFERENCE DATABASE SEARCH</p>
 
             <h2>Matched Reference</h2>
 
             <p>
-              The recovery engine compares visual features
-              against the available reference database and
-              selects the strongest match.
+              The recovery engine compares visual features against the available
+              reference database and selects the strongest match.
             </p>
           </div>
 
@@ -305,10 +255,7 @@ function VisualRecoveryView({
         <div className="visual-reference-card">
           <div className="reference-preview">
             {referenceImage ? (
-              <img
-                src={getOutputUrl(referenceImage)}
-                alt="Matched reference"
-              />
+              <img src={getOutputUrl(referenceImage)} alt="Matched reference" />
             ) : (
               <div className="visual-image-placeholder">
                 <ImageIcon size={34} />
@@ -326,8 +273,8 @@ function VisualRecoveryView({
             <h3>{displayReference}</h3>
 
             <p>
-              Highest-scoring visual reference identified
-              for the current evidence image.
+              Highest-scoring visual reference identified for the current
+              evidence image.
             </p>
 
             <div className="reference-score">
@@ -339,10 +286,7 @@ function VisualRecoveryView({
               <div className="confidence-track">
                 <span
                   style={{
-                    width: `${Math.min(
-                      100,
-                      Math.max(0, similarity)
-                    )}%`,
+                    width: `${Math.min(100, Math.max(0, similarity))}%`,
                   }}
                 />
               </div>
@@ -355,9 +299,8 @@ function VisualRecoveryView({
                 <strong>Forensic interpretation</strong>
 
                 <p>
-                  Similarity indicates visual correspondence
-                  with the reference database. It does not
-                  independently establish authenticity or
+                  Similarity indicates visual correspondence with the reference
+                  database. It does not independently establish authenticity or
                   provenance.
                 </p>
               </div>
@@ -373,15 +316,13 @@ function VisualRecoveryView({
       <section className="visual-pipeline-section">
         <div className="section-heading">
           <div>
-            <p className="eyebrow">
-              RECOVERY PIPELINE
-            </p>
+            <p className="eyebrow">RECOVERY PIPELINE</p>
 
             <h2>Visual Analysis Process</h2>
 
             <p>
-              The current image is processed through a
-              sequence of visual evidence analysis stages.
+              The current image is processed through a sequence of visual
+              evidence analysis stages.
             </p>
           </div>
         </div>
@@ -444,16 +385,11 @@ function VisualRecoveryView({
       <section className="visual-output-section">
         <div className="section-heading">
           <div>
-            <p className="eyebrow">
-              EVIDENCE OUTPUTS
-            </p>
+            <p className="eyebrow">EVIDENCE OUTPUTS</p>
 
             <h2>Recovery Artifacts</h2>
 
-            <p>
-              Generated artifacts from the current visual
-              recovery session.
-            </p>
+            <p>Generated artifacts from the current visual recovery session.</p>
           </div>
         </div>
 
@@ -465,9 +401,7 @@ function VisualRecoveryView({
                 <span>REFERENCE</span>
               </div>
 
-              <span className="output-tag">
-                MATCHED
-              </span>
+              <span className="output-tag">MATCHED</span>
             </div>
 
             <div className="output-image">
@@ -492,17 +426,12 @@ function VisualRecoveryView({
                 <span>DAMAGE MASK</span>
               </div>
 
-              <span className="output-tag">
-                ANALYSIS
-              </span>
+              <span className="output-tag">ANALYSIS</span>
             </div>
 
             <div className="output-image">
               {damageMask ? (
-                <img
-                  src={getOutputUrl(damageMask)}
-                  alt="Damage mask"
-                />
+                <img src={getOutputUrl(damageMask)} alt="Damage mask" />
               ) : (
                 <div className="visual-image-placeholder">
                   <Map size={28} />
@@ -519,17 +448,12 @@ function VisualRecoveryView({
                 <span>EVIDENCE MAP</span>
               </div>
 
-              <span className="output-tag">
-                EVIDENCE
-              </span>
+              <span className="output-tag">EVIDENCE</span>
             </div>
 
             <div className="output-image">
               {evidenceMap ? (
-                <img
-                  src={getOutputUrl(evidenceMap)}
-                  alt="Evidence map"
-                />
+                <img src={getOutputUrl(evidenceMap)} alt="Evidence map" />
               ) : (
                 <div className="visual-image-placeholder">
                   <Eye size={28} />
@@ -546,17 +470,12 @@ function VisualRecoveryView({
                 <span>RESTORED IMAGE</span>
               </div>
 
-              <span className="output-tag">
-                ASSISTED
-              </span>
+              <span className="output-tag">ASSISTED</span>
             </div>
 
             <div className="output-image">
               {restoredImage ? (
-                <img
-                  src={getOutputUrl(restoredImage)}
-                  alt="Restored image"
-                />
+                <img src={getOutputUrl(restoredImage)} alt="Restored image" />
               ) : (
                 <div className="visual-image-placeholder">
                   <RotateCcw size={28} />
@@ -579,10 +498,9 @@ function VisualRecoveryView({
           <strong>Evidence classification</strong>
 
           <p>
-            Preserved pixels represent direct input evidence.
-            Damage regions represent differences identified
-            through the reference-assisted analysis. Restored
-            pixels are reference-assisted and should be
+            Preserved pixels represent direct input evidence. Damage regions
+            represent differences identified through the reference-assisted
+            analysis. Restored pixels are reference-assisted and should be
             distinguished from directly recovered evidence.
           </p>
         </div>
@@ -597,8 +515,7 @@ function Fragments() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
-  const [selectedFragment, setSelectedFragment] =
-    useState(null);
+  const [selectedFragment, setSelectedFragment] = useState(null);
 
   async function loadFragments(showRefresh = false) {
     try {
@@ -611,18 +528,20 @@ function Fragments() {
       setError("");
 
       const response = await getFragments();
-
-      setData(response || {});
+      if (response?.mode === "visual" && !response?.outputs) {
+        try {
+          const visual = await getVisualRecoveryResult();
+          setData({ ...response, outputs: visual?.outputs || {} });
+        } catch {
+          setData(response);
+        }
+      } else {
+        setData(response || {});
+      }
     } catch (error) {
-      console.error(
-        "Failed to load fragment intelligence:",
-        error
-      );
+      console.error("Failed to load fragment intelligence:", error);
 
-      setError(
-        error.message ||
-          "Failed to load fragment intelligence."
-      );
+      setError(error.message || "Failed to load fragment intelligence.");
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -633,20 +552,16 @@ function Fragments() {
     loadFragments();
   }, []);
 
-  const mode =
-    String(data?.mode || "forensic").toLowerCase();
+  const mode = String(data?.mode || "forensic").toLowerCase();
 
-  const isVisual =
-    mode === "visual" ||
-    data?.visual_recovery === true;
+  const isVisual = mode === "visual" || data?.visual_recovery === true;
 
-  const fragments = Array.isArray(data?.fragments)
-    ? data.fragments
-    : [];
+  const fragments = useMemo(
+    () => (Array.isArray(data?.fragments) ? data.fragments : []),
+    [data],
+  );
 
-  const relationships = Array.isArray(
-    data?.relationships
-  )
+  const relationships = Array.isArray(data?.relationships)
     ? data.relationships
     : [];
 
@@ -659,28 +574,20 @@ function Fragments() {
 
     return fragments.filter((fragment) =>
       Object.values(fragment).some((value) =>
-        String(value)
-          .toLowerCase()
-          .includes(query)
-      )
+        String(value).toLowerCase().includes(query),
+      ),
     );
   }, [fragments, search]);
 
-  const fileType =
-    data?.file_type || "UNKNOWN";
+  const fileType = data?.file_type || "UNKNOWN";
 
   const entropy = Number(data?.entropy);
 
-  const relationshipsAnalyzed = Number(
-    data?.relationships_analyzed || 0
-  );
+  const relationshipsAnalyzed = Number(data?.relationships_analyzed || 0);
 
-  const strongRelationships = Number(
-    data?.strong_relationships || 0
-  );
+  const strongRelationships = Number(data?.strong_relationships || 0);
 
-  const activeFile =
-    data?.file || "No active scan";
+  const activeFile = data?.file || "No active scan";
 
   if (loading) {
     return (
@@ -690,13 +597,9 @@ function Fragments() {
             <Database size={24} />
           </div>
 
-          <strong>
-            Loading fragment intelligence
-          </strong>
+          <strong>Loading fragment intelligence</strong>
 
-          <span>
-            Reading the latest forensic scan...
-          </span>
+          <span>Reading the latest forensic scan...</span>
         </div>
       </div>
     );
@@ -709,16 +612,11 @@ function Fragments() {
           <AlertCircle size={22} />
 
           <div>
-            <strong>
-              Unable to load fragment intelligence
-            </strong>
+            <strong>Unable to load fragment intelligence</strong>
 
             <p>{error}</p>
 
-            <button
-              type="button"
-              onClick={() => loadFragments(true)}
-            >
+            <button type="button" onClick={() => loadFragments(true)}>
               <RefreshCw size={15} />
               Retry
             </button>
@@ -743,7 +641,6 @@ function Fragments() {
 
   return (
     <div className="fragments-page">
-
       {/* ================================================= */}
       {/* FORENSIC HEADER */}
       {/* ================================================= */}
@@ -755,16 +652,13 @@ function Fragments() {
             LIVE FORENSIC ANALYSIS
           </div>
 
-          <p className="eyebrow">
-            FRAGMENT INTELLIGENCE
-          </p>
+          <p className="eyebrow">FRAGMENT INTELLIGENCE</p>
 
           <h1>Storage Fragments</h1>
 
           <p className="hero-description">
-            Inspect recovered storage fragments, AI
-            classifications and learned relationships
-            from the latest scan.
+            Inspect recovered storage fragments, AI classifications and learned
+            relationships from the latest scan.
           </p>
 
           <div className="active-file">
@@ -781,9 +675,7 @@ function Fragments() {
             <Database size={18} />
 
             <div>
-              <strong>
-                {formatNumber(fragments.length)}
-              </strong>
+              <strong>{formatNumber(fragments.length)}</strong>
 
               <span>fragments</span>
             </div>
@@ -795,16 +687,9 @@ function Fragments() {
             onClick={() => loadFragments(true)}
             disabled={refreshing}
           >
-            <RefreshCw
-              size={16}
-              className={
-                refreshing ? "spin" : ""
-              }
-            />
+            <RefreshCw size={16} className={refreshing ? "spin" : ""} />
 
-            {refreshing
-              ? "Refreshing"
-              : "Refresh"}
+            {refreshing ? "Refreshing" : "Refresh"}
           </button>
         </div>
       </section>
@@ -814,7 +699,6 @@ function Fragments() {
       {/* ================================================= */}
 
       <section className="fragment-metrics">
-
         <div className="metric-card">
           <div className="metric-icon">
             <Layers3 size={18} />
@@ -823,11 +707,7 @@ function Fragments() {
           <div>
             <span>FRAGMENTS DETECTED</span>
 
-            <strong>
-              {formatNumber(
-                fragments.length
-              )}
-            </strong>
+            <strong>{formatNumber(fragments.length)}</strong>
 
             <small>From current scan</small>
           </div>
@@ -841,15 +721,9 @@ function Fragments() {
           <div>
             <span>FILE CLASSIFICATION</span>
 
-            <strong>
-              {String(
-                fileType
-              ).toUpperCase()}
-            </strong>
+            <strong>{String(fileType).toUpperCase()}</strong>
 
-            <small>
-              AI fragment analysis
-            </small>
+            <small>AI fragment analysis</small>
           </div>
         </div>
 
@@ -862,14 +736,10 @@ function Fragments() {
             <span>GLOBAL ENTROPY</span>
 
             <strong>
-              {Number.isFinite(entropy)
-                ? entropy.toFixed(3)
-                : "—"}
+              {Number.isFinite(entropy) ? entropy.toFixed(3) : "—"}
             </strong>
 
-            <small>
-              Byte distribution signal
-            </small>
+            <small>Byte distribution signal</small>
           </div>
         </div>
 
@@ -881,21 +751,13 @@ function Fragments() {
           <div>
             <span>STRONG RELATIONSHIPS</span>
 
-            <strong>
-              {formatNumber(
-                strongRelationships
-              )}
-            </strong>
+            <strong>{formatNumber(strongRelationships)}</strong>
 
             <small>
-              {formatNumber(
-                relationshipsAnalyzed
-              )}{" "}
-              relationships analyzed
+              {formatNumber(relationshipsAnalyzed)} relationships analyzed
             </small>
           </div>
         </div>
-
       </section>
 
       {/* ================================================= */}
@@ -903,20 +765,15 @@ function Fragments() {
       {/* ================================================= */}
 
       <section className="fragment-toolbar">
-
         <div className="toolbar-title">
           <div className="toolbar-icon">
             <Search size={16} />
           </div>
 
           <div>
-            <strong>
-              Fragment Explorer
-            </strong>
+            <strong>Fragment Explorer</strong>
 
-            <span>
-              Search the current evidence set
-            </span>
+            <span>Search the current evidence set</span>
           </div>
         </div>
 
@@ -927,9 +784,7 @@ function Fragments() {
             type="text"
             placeholder="Search ID, type, source, index..."
             value={search}
-            onChange={(event) =>
-              setSearch(event.target.value)
-            }
+            onChange={(event) => setSearch(event.target.value)}
           />
 
           {search && (
@@ -948,7 +803,6 @@ function Fragments() {
           {" / "}
           {fragments.length}
         </div>
-
       </section>
 
       {/* ================================================= */}
@@ -956,13 +810,9 @@ function Fragments() {
       {/* ================================================= */}
 
       <section className="fragment-table-card">
-
         <div className="table-heading">
-
           <div>
-            <p className="eyebrow">
-              RAW FRAGMENT INTELLIGENCE
-            </p>
+            <p className="eyebrow">RAW FRAGMENT INTELLIGENCE</p>
 
             <h2>Extracted Fragments</h2>
           </div>
@@ -971,13 +821,15 @@ function Fragments() {
             <span className="status-dot" />
             LIVE DATA
           </div>
-
         </div>
 
-        <div className="fragments-table-wrapper">
-
+        <div
+          className="fragments-table-wrapper"
+          tabIndex={0}
+          role="region"
+          aria-label="Extracted fragments, scroll horizontally to see all columns"
+        >
           <table className="fragments-table">
-
             <thead>
               <tr>
                 <th>FRAGMENT</th>
@@ -991,172 +843,125 @@ function Fragments() {
             </thead>
 
             <tbody>
-              {filteredFragments.map(
-                (fragment, index) => {
+              {filteredFragments.map((fragment, index) => {
+                const fragmentId =
+                  fragment.fragment_id ||
+                  fragment.id ||
+                  fragment.fragment ||
+                  `FRAG_${String(index + 1).padStart(6, "0")}`;
 
-                  const fragmentId =
-                    fragment.fragment_id ||
-                    fragment.id ||
-                    fragment.fragment ||
-                    `FRAG_${String(
-                      index + 1
-                    ).padStart(6, "0")}`;
+                const type =
+                  fragment.file_type || fragment.type || fileType || "UNKNOWN";
 
-                  const type =
-                    fragment.file_type ||
-                    fragment.type ||
-                    fileType ||
-                    "UNKNOWN";
+                const source =
+                  fragment.source_file ||
+                  fragment.source ||
+                  fragment.source_id ||
+                  activeFile;
 
-                  const source =
-                    fragment.source_file ||
-                    fragment.source ||
-                    fragment.source_id ||
-                    activeFile;
+                const fragmentIndex =
+                  fragment.fragment_index ?? fragment.index ?? index;
 
-                  const fragmentIndex =
-                    fragment.fragment_index ??
-                    fragment.index ??
-                    index;
+                const size = fragment.size ?? fragment.fragment_size;
 
-                  const size =
-                    fragment.size ??
-                    fragment.fragment_size;
+                const fragmentEntropy = fragment.entropy;
 
-                  const fragmentEntropy =
-                    fragment.entropy;
+                const confidence =
+                  fragment.confidence ??
+                  fragment.classification_confidence ??
+                  fragment.probability;
 
-                  const confidence =
-                    fragment.confidence ??
-                    fragment.classification_confidence ??
-                    fragment.probability;
+                const isSelected = selectedFragment === fragment;
 
-                  const isSelected =
-                    selectedFragment?.fragment_id ===
-                    fragment.fragment_id;
-
-                  return (
-                    <tr
-                      key={`${fragmentId}-${index}`}
-                      className={
-                        isSelected
-                          ? "selected-row"
-                          : ""
+                return (
+                  <tr
+                    key={`${fragmentId}-${index}`}
+                    tabIndex={0}
+                    aria-label={`Inspect ${fragmentId}`}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        setSelectedFragment(fragment);
                       }
-                      onClick={() =>
-                        setSelectedFragment(
-                          fragment
-                        )
-                      }
-                    >
-
-                      <td>
-                        <div className="fragment-id">
-
-                          <div className="fragment-file-icon">
-                            <FileCode2 size={15} />
-                          </div>
-
-                          <div>
-                            <strong>
-                              {fragmentId}
-                            </strong>
-
-                            <span>
-                              {source}
-                            </span>
-                          </div>
-
+                    }}
+                    className={isSelected ? "selected-row" : ""}
+                    onClick={() => setSelectedFragment(fragment)}
+                  >
+                    <td>
+                      <div className="fragment-id">
+                        <div className="fragment-file-icon">
+                          <FileCode2 size={15} />
                         </div>
-                      </td>
 
-                      <td>
-                        <span className="file-type">
-                          {String(
-                            type
-                          ).toUpperCase()}
-                        </span>
-                      </td>
+                        <div>
+                          <strong>{fragmentId}</strong>
 
-                      <td>
-                        <span className="index-value">
-                          #{fragmentIndex}
-                        </span>
-                      </td>
+                          <span>{source}</span>
+                        </div>
+                      </div>
+                    </td>
 
-                      <td>
-                        {size != null
-                          ? `${formatNumber(size)} B`
+                    <td>
+                      <span className="file-type">
+                        {String(type).toUpperCase()}
+                      </span>
+                    </td>
+
+                    <td>
+                      <span className="index-value">#{fragmentIndex}</span>
+                    </td>
+
+                    <td>{size != null ? `${formatNumber(size)} B` : "—"}</td>
+
+                    <td>
+                      <div className="entropy">
+                        <Activity size={13} />
+
+                        {typeof fragmentEntropy === "number"
+                          ? fragmentEntropy.toFixed(3)
                           : "—"}
-                      </td>
+                      </div>
+                    </td>
 
-                      <td>
-                        <div className="entropy">
-                          <Activity size={13} />
-
-                          {typeof fragmentEntropy ===
-                          "number"
-                            ? fragmentEntropy.toFixed(
-                                3
-                              )
-                            : "—"}
+                    <td>
+                      <div className="confidence-cell">
+                        <div className="confidence-track">
+                          <span
+                            style={{
+                              width: `${Math.min(
+                                100,
+                                Math.max(
+                                  0,
+                                  Number(
+                                    confidence <= 1
+                                      ? confidence * 100
+                                      : confidence,
+                                  ) || 0,
+                                ),
+                              )}%`,
+                            }}
+                          />
                         </div>
-                      </td>
 
-                      <td>
-                        <div className="confidence-cell">
+                        <strong>{formatConfidence(confidence)}</strong>
+                      </div>
+                    </td>
 
-                          <div className="confidence-track">
-                            <span
-                              style={{
-                                width: `${Math.min(
-                                  100,
-                                  Math.max(
-                                    0,
-                                    Number(
-                                      confidence <= 1
-                                        ? confidence * 100
-                                        : confidence
-                                    ) || 0
-                                  )
-                                )}%`,
-                              }}
-                            />
-                          </div>
-
-                          <strong>
-                            {formatConfidence(
-                              confidence
-                            )}
-                          </strong>
-
-                        </div>
-                      </td>
-
-                      <td>
-                        <ChevronRight
-                          size={16}
-                          className="row-arrow"
-                        />
-                      </td>
-
-                    </tr>
-                  );
-                }
-              )}
+                    <td>
+                      <ChevronRight size={16} className="row-arrow" />
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
-
           </table>
 
           {filteredFragments.length === 0 && (
             <div className="no-fragments">
-
               <Database size={30} />
 
               <strong>
-                {search
-                  ? "No matching fragments"
-                  : "No fragments available"}
+                {search ? "No matching fragments" : "No fragments available"}
               </strong>
 
               <span>
@@ -1164,10 +969,8 @@ function Fragments() {
                   ? "Try a different search term."
                   : "Run a forensic scan to populate fragment intelligence."}
               </span>
-
             </div>
           )}
-
         </div>
       </section>
 
@@ -1176,129 +979,85 @@ function Fragments() {
       {/* ================================================= */}
 
       <section className="relationships-section">
-
         <div className="section-heading">
-
           <div>
-            <p className="eyebrow">
-              AI RELATIONSHIP ENGINE
-            </p>
+            <p className="eyebrow">AI RELATIONSHIP ENGINE</p>
 
             <h2>Fragment Relationships</h2>
 
             <p>
-              Machine-learning signals connecting
-              fragments that may belong to the same
-              reconstructed evidence chain.
+              Machine-learning signals connecting fragments that may belong to
+              the same reconstructed evidence chain.
             </p>
           </div>
 
           <div className="relationship-badge">
             <Network size={15} />
-
-            {formatNumber(
-              strongRelationships
-            )}{" "}
-            strong links
+            {formatNumber(strongRelationships)} strong links
           </div>
-
         </div>
 
         {relationships.length > 0 ? (
-
           <div className="relationship-grid">
+            {relationships.slice(0, 12).map((relationship, index) => {
+              const from =
+                relationship.from_fragment ||
+                relationship.source_fragment ||
+                relationship.fragment_a ||
+                relationship.from ||
+                `FRAG_${String(index + 1).padStart(6, "0")}`;
 
-            {relationships
-              .slice(0, 12)
-              .map(
-                (relationship, index) => {
+              const to =
+                relationship.to_fragment ||
+                relationship.target_fragment ||
+                relationship.fragment_b ||
+                relationship.to ||
+                `FRAG_${String(index + 2).padStart(6, "0")}`;
 
-                  const from =
-                    relationship.from_fragment ||
-                    relationship.source_fragment ||
-                    relationship.fragment_a ||
-                    relationship.from ||
-                    `FRAG_${String(
-                      index + 1
-                    ).padStart(6, "0")}`;
+              const probability =
+                relationship.probability ??
+                relationship.confidence ??
+                relationship.score ??
+                0;
 
-                  const to =
-                    relationship.to_fragment ||
-                    relationship.target_fragment ||
-                    relationship.fragment_b ||
-                    relationship.to ||
-                    `FRAG_${String(
-                      index + 2
-                    ).padStart(6, "0")}`;
+              return (
+                <div
+                  className="relationship-card"
+                  key={relationship.relationship_id || index}
+                >
+                  <div className="relationship-nodes">
+                    <span>{from}</span>
 
-                  const probability =
-                    relationship.probability ??
-                    relationship.confidence ??
-                    relationship.score ??
-                    0;
+                    <div className="relationship-line">
+                      <span />
 
-                  return (
-                    <div
-                      className="relationship-card"
-                      key={
-                        relationship.relationship_id ||
-                        index
-                      }
-                    >
+                      <strong>{formatConfidence(probability)}</strong>
 
-                      <div className="relationship-nodes">
-
-                        <span>{from}</span>
-
-                        <div className="relationship-line">
-
-                          <span />
-
-                          <strong>
-                            {formatConfidence(
-                              probability
-                            )}
-                          </strong>
-
-                          <span />
-
-                        </div>
-
-                        <span>{to}</span>
-
-                      </div>
-
-                      <div className="relationship-meta">
-                        <Zap size={13} />
-                        AI relationship signal
-                      </div>
-
+                      <span />
                     </div>
-                  );
-                }
-              )}
 
+                    <span>{to}</span>
+                  </div>
+
+                  <div className="relationship-meta">
+                    <Zap size={13} />
+                    AI relationship signal
+                  </div>
+                </div>
+              );
+            })}
           </div>
-
         ) : (
-
           <div className="empty-relationships">
-
             <Network size={28} />
 
-            <strong>
-              No relationship data available
-            </strong>
+            <strong>No relationship data available</strong>
 
             <span>
-              Relationship analysis will appear
-              after a live forensic scan.
+              Relationship analysis will appear after a live forensic scan.
             </span>
-
           </div>
-
         )}
-
       </section>
 
       {/* ================================================= */}
@@ -1306,15 +1065,10 @@ function Fragments() {
       {/* ================================================= */}
 
       {selectedFragment && (
-
         <aside className="fragment-inspector">
-
           <div className="inspector-header">
-
             <div>
-              <p className="eyebrow">
-                FRAGMENT INSPECTOR
-              </p>
+              <p className="eyebrow">FRAGMENT INSPECTOR</p>
 
               <h3>
                 {selectedFragment.fragment_id ||
@@ -1323,19 +1077,12 @@ function Fragments() {
               </h3>
             </div>
 
-            <button
-              type="button"
-              onClick={() =>
-                setSelectedFragment(null)
-              }
-            >
+            <button type="button" onClick={() => setSelectedFragment(null)}>
               ×
             </button>
-
           </div>
 
           <div className="inspector-grid">
-
             <div>
               <span>FILE TYPE</span>
 
@@ -1343,7 +1090,7 @@ function Fragments() {
                 {String(
                   selectedFragment.file_type ||
                     selectedFragment.type ||
-                    fileType
+                    fileType,
                 ).toUpperCase()}
               </strong>
             </div>
@@ -1362,9 +1109,7 @@ function Fragments() {
               <span>SIZE</span>
 
               <strong>
-                {selectedFragment.size ??
-                  selectedFragment.fragment_size ??
-                  "—"}
+                {selectedFragment.size ?? selectedFragment.fragment_size ?? "—"}
                 {" B"}
               </strong>
             </div>
@@ -1373,40 +1118,28 @@ function Fragments() {
               <span>ENTROPY</span>
 
               <strong>
-                {typeof selectedFragment.entropy ===
-                "number"
-                  ? selectedFragment.entropy.toFixed(
-                      3
-                    )
+                {typeof selectedFragment.entropy === "number"
+                  ? selectedFragment.entropy.toFixed(3)
                   : "—"}
               </strong>
             </div>
-
           </div>
 
           <div className="inspector-note">
-
             <ShieldCheck size={17} />
 
             <div>
-              <strong>
-                Evidence handling
-              </strong>
+              <strong>Evidence handling</strong>
 
               <p>
-                Fragment data is displayed from
-                the current live recovery session.
-                AI-derived values should be treated
-                as analytical signals rather than
-                standalone forensic proof.
+                Fragment data is displayed from the current live recovery
+                session. AI-derived values should be treated as analytical
+                signals rather than standalone forensic proof.
               </p>
             </div>
-
           </div>
-
         </aside>
       )}
-
     </div>
   );
 }

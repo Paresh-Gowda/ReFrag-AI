@@ -46,7 +46,6 @@ ReFrag-AI/
 ├── public/
 ├── package.json
 ├── requirements.txt
-├── vite.config.js
 ├── vercel.json
 └── README.md
 ```

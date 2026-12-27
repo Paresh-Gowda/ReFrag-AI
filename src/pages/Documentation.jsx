@@ -16,64 +16,55 @@ const sections = [
     icon: Database,
     number: "01",
     title: "Digital Evidence Recovery",
-    text:
-      "ReFrag AI scans damaged or fragmented storage data, identifies recoverable fragments, and prepares them for AI-assisted analysis.",
+    text: "ReFrag AI scans damaged or fragmented storage data, identifies recoverable fragments, and prepares them for AI-assisted analysis.",
   },
   {
     icon: BrainCircuit,
     number: "02",
     title: "Fragment Classification",
-    text:
-      "Machine learning classifies raw fragments into supported file categories such as JPEG, PNG, PDF, ZIP and text.",
+    text: "Machine learning classifies raw fragments into supported file categories such as JPEG, PNG, PDF, ZIP and text.",
   },
   {
     icon: GitBranch,
     number: "03",
     title: "Relationship Analysis",
-    text:
-      "The relationship engine evaluates whether fragments are likely to belong together using byte-level and structural features.",
+    text: "The relationship engine evaluates whether fragments are likely to belong together using byte-level and structural features.",
   },
   {
     icon: Layers3,
     number: "04",
     title: "Reconstruction Engine",
-    text:
-      "High-confidence relationships are used to construct candidate evidence chains from fragmented data.",
+    text: "High-confidence relationships are used to construct candidate evidence chains from fragmented data.",
   },
   {
     icon: ShieldCheck,
     number: "05",
     title: "Integrity Analysis",
-    text:
-      "Reconstructed candidates are checked for structural signatures and integrity indicators before being classified as evidence.",
+    text: "Reconstructed candidates are checked for structural signatures and integrity indicators before being classified as evidence.",
   },
   {
     icon: Search,
     number: "06",
     title: "Evidence Prioritization",
-    text:
-      "Evidence candidates are prioritized using integrity, reconstruction confidence and fragment-chain support.",
+    text: "Evidence candidates are prioritized using integrity, reconstruction confidence and fragment-chain support.",
   },
   {
     icon: Image,
     number: "07",
     title: "Visual Image Recovery",
-    text:
-      "A broken image can be compared against a controlled reference database to identify a visually similar source.",
+    text: "A broken image can be compared against a controlled reference database to identify a visually similar source.",
   },
   {
     icon: AlertTriangle,
     number: "08",
     title: "Evidence Classification",
-    text:
-      "ReFrag distinguishes directly supported input evidence from reference-assisted restoration and uncertain regions.",
+    text: "ReFrag distinguishes directly supported input evidence from reference-assisted restoration and uncertain regions.",
   },
 ];
 
 function Documentation() {
   return (
-    <main className="documentation-page">
-
+    <div className="documentation-page">
       <section className="documentation-hero">
         <div>
           <p className="eyebrow">SYSTEM // DOCUMENTATION</p>
@@ -228,8 +219,7 @@ function Documentation() {
         ReFrag AI // AI-Assisted Intelligent Data Recovery & Digital Evidence
         Reconstruction
       </footer>
-
-    </main>
+    </div>
   );
 }
 

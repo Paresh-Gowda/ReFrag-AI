@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import "../styles/settings.css";
 
-function StatusRow({ icon: Icon, label, value, status = "online" }) {
+function StatusRow({ icon: Icon, label, value, status = "configured" }) {
   return (
     <div className="settings-status-row">
       <div className="settings-status-icon">
@@ -24,16 +24,21 @@ function StatusRow({ icon: Icon, label, value, status = "online" }) {
 
       <div className={`settings-status-pill ${status}`}>
         <span />
-        {status === "online" ? "ACTIVE" : "READY"}
+        {status === "online"
+          ? "ACTIVE"
+          : status === "offline"
+            ? "OFFLINE"
+            : status === "checking"
+              ? "CHECKING"
+              : "READY"}
       </div>
     </div>
   );
 }
 
-function Settings() {
+function Settings({ connection }) {
   return (
-    <main className="settings-page">
-
+    <div className="settings-page">
       {/* HEADER */}
       <section className="settings-header">
         <div>
@@ -60,7 +65,11 @@ function Settings() {
 
           <div className="live-indicator">
             <span />
-            SYSTEM ONLINE
+            {connection === "online"
+              ? "API CONNECTED"
+              : connection === "checking"
+                ? "CONNECTING"
+                : "API OFFLINE"}
           </div>
         </div>
 
@@ -68,7 +77,8 @@ function Settings() {
           <StatusRow
             icon={Server}
             label="FastAPI Backend"
-            value="http://localhost:8000"
+            value={import.meta.env.VITE_API_URL || "http://localhost:8000"}
+            status={connection}
           />
 
           <StatusRow
@@ -80,7 +90,7 @@ function Settings() {
           <StatusRow
             icon={ShieldCheck}
             label="Forensic Session"
-            value="Isolated session state"
+            value="Current backend session"
           />
 
           <StatusRow
@@ -101,7 +111,6 @@ function Settings() {
         </div>
 
         <div className="settings-module-grid">
-
           <div className="settings-module">
             <Cpu size={18} />
             <div>
@@ -155,7 +164,6 @@ function Settings() {
             </div>
             <CheckCircle2 className="module-check" size={17} />
           </div>
-
         </div>
       </section>
 
@@ -169,7 +177,6 @@ function Settings() {
         </div>
 
         <div className="settings-config-grid">
-
           <div className="config-card">
             <span>BYTE FRAGMENT SIZE</span>
             <strong>4096 bytes</strong>
@@ -193,7 +200,6 @@ function Settings() {
             <strong>3-State</strong>
             <small>Recovered / Restored / Unknown.</small>
           </div>
-
         </div>
       </section>
 
@@ -214,8 +220,8 @@ function Settings() {
           <div>
             <strong>Clear Active Recovery Session</strong>
             <p>
-              Removes the currently loaded scan and visual recovery session
-              from the local runtime.
+              Removes the currently loaded scan and visual recovery session from
+              the local runtime.
             </p>
           </div>
 
@@ -233,8 +239,7 @@ function Settings() {
         <span>•</span>
         <span>Local Processing Environment</span>
       </section>
-
-    </main>
+    </div>
   );
 }
 
